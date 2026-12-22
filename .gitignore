@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+worker/node_modules/
+worker/dist/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.local
+.env*.local
+*.pem
+*.key
+
+# Local demo data / encrypted snapshots
+.data/
+
+# Testing / logs
+coverage/
+npm-debug.log*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
