@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   BarChart3,
+  BookOpen,
   Calculator,
   GitCompare,
   Lock,
@@ -17,6 +18,8 @@ import {
 
 const COMMANDS = [
   { href: "/recruiter", label: "Live Command Center", hint: "Real-time SSE dashboard", icon: Activity },
+  { href: "/recruiter/questions", label: "Company Question Bank", hint: "Add, edit & delete round questions", icon: BookOpen },
+  { href: "/portal", label: "Candidate Practice Studio", hint: "Resume scan, JD match & 3D modes", icon: Activity },
   { href: "/recruiter/compare", label: "Compare Candidates (2–3)", hint: "Overlaid skill radar", icon: GitCompare },
   { href: "/recruiter/analytics", label: "Analytics & Bias Calibration", hint: "EN vs HI & fairness drift", icon: BarChart3 },
   { href: "/recruiter/roi", label: "ROI Calculator", hint: "Estimate hiring impact", icon: Calculator },

@@ -6,66 +6,79 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
-  BrainCircuit,
-  Eye,
-  Lock,
+  Bot,
+  Briefcase,
+  Building2,
+  Calendar,
+  CheckCircle2,
+  Code2,
+  FileSearch,
+  GraduationCap,
+  Mic,
   Radio,
-  Scale,
   ShieldCheck,
   Sparkles,
+  Target,
+  TrendingUp,
+  UserCircle2,
   Users,
-  Video,
 } from "lucide-react";
-import { AiOrb } from "@/components/ui/AiOrb";
+import { Avatar3D } from "@/components/ui/Avatar3D";
+import { TiltCard3D } from "@/components/ui/TiltCard3D";
 import { Badge } from "@/components/ui";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TRUST_BADGES = [
-  "SOC2-Ready Audit Chain",
-  "AES-256-GCM Encrypted Media",
-  "Postgres RLS Multi-Tenant",
-  "Zero Face-Embedding DB",
-  "No Auto-Reject AI",
-  "English + Hindi Ready",
+const KEY_FEATURES = [
+  { icon: FileSearch, title: "Resume scanning", desc: "Upload or paste resumes to extract real skills & project claims." },
+  { icon: Target, title: "JD matching", desc: "Compare resume skills against job descriptions with gap detection." },
+  { icon: Sparkles, title: "Personalized questions", desc: "Adaptive follow-ups anchored to resume, JD & company question bank." },
+  { icon: Mic, title: "Live voice", desc: "Real-time EN/HI speech dictation, barge-in & waveform visualizer." },
+  { icon: Bot, title: "AI avatars", desc: "Switch between Voice-only, 3D Orb & lip-synced Virtual Human host." },
+  { icon: TrendingUp, title: "Scorecards", desc: "7-criteria evidence-quoted blind evaluation (0–10)." },
+  { icon: Calendar, title: "Session history", desc: "Track progress across rounds with performance trend charts." },
 ];
 
-const STORY_STEPS = [
-  {
-    icon: Lock,
-    phase: "Phase 1 · Zero-Trust Entry",
-    title: "Signed single-use magic links bound to device & IP",
-    body: "Candidates accept plain-language consent before media starts. Links allow one active session, log every rejoin, and invalidate immediately after completion.",
-  },
-  {
-    icon: Video,
-    phase: "Phase 2 · WebRTC Video Room",
-    title: "Camera, mic & whole-screen share with smart fallback",
-    body: "Built-in device & bandwidth check, LiveKit room recording to encrypted storage, silent recruiter observation, and non-penalizing audio-only fallback.",
-  },
-  {
-    icon: BrainCircuit,
-    phase: "Phase 3 · Adaptive Voice Agent",
-    title: "Sub-second barge-in, drill-downs & blind rubric scoring",
-    body: "Parametrized question variants deter leaks. The evaluator never sees candidate identity and grounds every 0–10 score with an exact evidence quote.",
-  },
-  {
-    icon: Eye,
-    phase: "Phase 4 · On-Device Proctoring",
-    title: "MediaPipe Web Worker — flags only, never auto-reject",
-    body: "Only events and encrypted snapshots leave the browser. No emotion analysis, no AI-text detectors. Accessibility toggles relax thresholds, and candidates can explain any flag.",
-  },
-  {
-    icon: Users,
-    phase: "Phase 5 · Live Command Center",
-    title: "Human recruiters always hold the final decision",
-    body: "Watch live transcripts, per-skill radars, fairness masked-vs-unmasked deltas, stability checks, and timeline flag markers before shortlisting or rejecting.",
-  },
+const TECH_STACK = [
+  "React / Next.js 15",
+  "TypeScript / Node.js",
+  "Gemini Live API",
+  "WebRTC / LiveKit",
+  "Postgres (RLS) / Supabase",
+  "Upstash Redis",
+  "MediaPipe Web Worker",
+  "Monaco-style Code Editor",
+  "Framer Motion + GSAP",
+  "Python / FastAPI Ready",
+];
+
+const INTERVIEW_MODES = [
+  { icon: Mic, title: "Voice-only AI", desc: "Ultra-low latency voice-first conversation with live captions." },
+  { icon: Bot, title: "Animated AI interviewer", desc: "Interactive 3D audio-reactive neural sphere & orbital rings." },
+  { icon: UserCircle2, title: "Human-like virtual interviewer", desc: "Lip-synced virtual presenter framed inside the video call." },
+];
+
+const ROUNDS = [
+  "Introduction & HR",
+  "Resume-based",
+  "Technical",
+  "Problem-solving / Coding",
+  "Final HR / Behavioural",
+];
+
+const EVALUATION_CRITERIA = [
+  "Technical knowledge",
+  "Communication",
+  "Clarity",
+  "Confidence / delivery",
+  "Relevance",
+  "Problem solving",
+  "Resume knowledge",
 ];
 
 export function GsapLanding({ demoMagicToken }: { demoMagicToken: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [orbLevel, setOrbLevel] = useState(0.32);
+  const [orbLevel, setOrbLevel] = useState(0.35);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,21 +90,21 @@ export function GsapLanding({ demoMagicToken }: { demoMagicToken: string }) {
 
     const ctx = gsap.context(() => {
       gsap.from(".hero-reveal", {
-        y: 28,
+        y: 26,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.1,
+        duration: 0.7,
+        stagger: 0.08,
         ease: "power3.out",
       });
       gsap.utils.toArray<HTMLElement>(".story-card").forEach((card) => {
         gsap.from(card, {
-          y: 36,
+          y: 30,
           opacity: 0,
-          duration: 0.7,
+          duration: 0.65,
           ease: "power2.out",
           scrollTrigger: {
             trigger: card,
-            start: "top 86%",
+            start: "top 88%",
             once: true,
           },
         });
@@ -106,160 +119,244 @@ export function GsapLanding({ demoMagicToken }: { demoMagicToken: string }) {
 
   return (
     <div ref={rootRef} className="relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[540px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-teal-500/20 via-cyan-500/10 to-indigo-500/20 blur-3xl" />
+      <div className="pointer-events-none absolute -top-44 left-1/2 h-[560px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-teal-500/20 via-indigo-500/15 to-amber-500/15 blur-3xl" />
 
-      {/* Hero */}
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-12 lg:pt-20">
+      {/* 3D Hero */}
+      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:pt-16">
         <div className="lg:col-span-7">
-          <div className="hero-reveal mb-5 flex flex-wrap items-center gap-2">
-            <Badge tone="accent">
-              <Radio className="h-3 w-3" /> Real-Time WebRTC + Voice AI
-            </Badge>
-            <Badge tone="ok">
-              <ShieldCheck className="h-3 w-3" /> Human-in-the-Loop Fairness
-            </Badge>
+          <div className="hero-reveal mb-4 flex flex-wrap items-center gap-2">
+            <Badge tone="warn">Fireblaze Tech League · AI Interview System</Badge>
+            <Badge tone="ok"><Radio className="h-3 w-3" /> 3D UI + WebRTC + Gemini Live API</Badge>
           </div>
           <h1 className="hero-reveal text-4xl font-bold tracking-tight text-[var(--fg)] sm:text-5xl lg:text-6xl">
-            Real-time interviews that are{" "}
-            <span className="bg-gradient-to-r from-teal-400 to-indigo-500 bg-clip-text text-transparent">
-              rigorous, private &amp; fair
+            From resume scanning to{" "}
+            <span className="bg-gradient-to-r from-amber-400 via-teal-400 to-indigo-500 bg-clip-text text-transparent">
+              live 3D AI interviews
             </span>
           </h1>
-          <p className="hero-reveal mt-5 max-w-2xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
-            HireSense AI pairs LiveKit video rooms, a bilingual (EN/HI) streaming voice agent,
-            and on-device MediaPipe proctoring — with blind rubric scoring and probabilistic
-            flags that always require human review.
+          <p className="hero-reveal mt-4 max-w-2xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg">
+            A complete AI-powered interview journey: separate <strong>Interviewer/Candidate</strong> &amp;{" "}
+            <strong>Company</strong> portals, customizable question banks, real-time WebRTC video calling,
+            Gemini Live API, live coding with AI code review, and privacy-first on-device proctoring.
           </p>
-          <div className="hero-reveal mt-8 flex flex-wrap items-center gap-3">
+
+          <div className="hero-reveal mt-7 flex flex-wrap items-center gap-3">
             <Link
-              href={`/interview/${encodeURIComponent(demoMagicToken)}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950"
+              href="/login/interviewer"
+              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:bg-teal-500"
             >
-              Try Demo Candidate Room
+              <GraduationCap className="h-4 w-4" />
+              Interviewer / Candidate Login
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/auth/login"
-              className="surface inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-[var(--fg)] transition hover:bg-[var(--bg-subtle)]"
+              href="/login/company"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
             >
-              Open Recruiter Command Center
+              <Building2 className="h-4 w-4" />
+              Company Login
+            </Link>
+            <Link
+              href={`/interview/${encodeURIComponent(demoMagicToken)}?mode=virtual_human`}
+              className="surface inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--bg-subtle)]"
+            >
+              Live Demo Room
             </Link>
           </div>
+
           <p className="hero-reveal mt-4 text-xs text-[var(--fg-muted)]">
-            AI never makes final hiring decisions · Flags need human review · Works offline in seeded Demo Mode.
+            Practice anytime. Improve every time. Get placement ready. · AI never makes final hiring decisions.
           </p>
         </div>
 
+        {/* 3D Floating Preview Card */}
         <div className="hero-reveal lg:col-span-5">
-          <div className="glass relative rounded-3xl p-6 shadow-2xl">
-            <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                Live Room Preview
-              </span>
-              <span className="font-mono">EN · HI · 180ms</span>
+          <TiltCard3D intensity={10} className="rounded-3xl">
+            <div className="glass relative rounded-3xl p-6 shadow-2xl">
+              <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
+                  3D AI Interviewer · Live Call
+                </span>
+                <span className="font-mono">EN · HI · WebRTC</span>
+              </div>
+              <div className="my-4 flex flex-col items-center">
+                <Avatar3D size={190} audioLevel={orbLevel} state="speaking" />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 text-xs">
+                <div className="surface-subtle rounded-xl p-3">
+                  <p className="text-[10px] uppercase text-[var(--fg-muted)]">Interview Score</p>
+                  <p className="font-mono text-2xl font-bold text-emerald-500">7.7<span className="text-sm text-[var(--fg-muted)]">/10</span></p>
+                </div>
+                <div className="surface-subtle rounded-xl p-3">
+                  <p className="text-[10px] uppercase text-[var(--fg-muted)]">Performance Progress</p>
+                  <div className="mt-1.5 flex h-7 items-end gap-1">
+                    {[45, 58, 66, 74, 86].map((h, i) => (
+                      <span
+                        key={i}
+                        className="flex-1 rounded-sm bg-gradient-to-t from-indigo-600 to-teal-400"
+                        style={{ height: `${h}%` }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="my-6 flex flex-col items-center">
-              <AiOrb audioLevel={orbLevel} state="speaking" size={160} />
-              <p className="mt-4 max-w-xs text-center text-sm italic text-[var(--fg)]">
-                &ldquo;You mentioned Postgres RLS — if a connection pooler reuses a session, what breaks first?&rdquo;
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="surface-subtle rounded-xl p-2.5">
-                <p className="font-mono text-base font-semibold text-teal-500">8.6</p>
-                <p className="text-[var(--fg-muted)]">Masked Score</p>
-              </div>
-              <div className="surface-subtle rounded-xl p-2.5">
-                <p className="font-mono text-base font-semibold text-emerald-500">0.08</p>
-                <p className="text-[var(--fg-muted)]">Risk (LOW)</p>
-              </div>
-              <div className="surface-subtle rounded-xl p-2.5">
-                <p className="font-mono text-base font-semibold text-indigo-400">±0.1</p>
-                <p className="text-[var(--fg-muted)]">Fairness Δ</p>
-              </div>
+          </TiltCard3D>
+        </div>
+      </section>
+
+      {/* Problem / Solution / Who Will Benefit */}
+      <section className="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:px-6 lg:grid-cols-3">
+        <TiltCard3D intensity={5} className="story-card rounded-2xl">
+          <div className="surface h-full rounded-2xl border-rose-500/30 p-6">
+            <Badge tone="danger" className="mb-3">The Problem</Badge>
+            <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
+              <li>• Limited access to professional interview training</li>
+              <li>• Difficulty explaining real projects under pressure</li>
+              <li>• Lack of realistic practice environments</li>
+              <li>• Limited human interviewer availability</li>
+            </ul>
+          </div>
+        </TiltCard3D>
+        <TiltCard3D intensity={5} className="story-card rounded-2xl">
+          <div className="surface h-full rounded-2xl border-emerald-500/30 p-6">
+            <Badge tone="ok" className="mb-3">Our Solution</Badge>
+            <ul className="space-y-2 text-sm text-[var(--fg-muted)]">
+              <li>• Resume &amp; JD-based personalized questions</li>
+              <li>• Real-time AI voice &amp; video interviews</li>
+              <li>• Adaptive follow-ups &amp; drill-downs</li>
+              <li>• Actionable feedback &amp; progress tracking</li>
+            </ul>
+          </div>
+        </TiltCard3D>
+        <TiltCard3D intensity={5} className="story-card rounded-2xl">
+          <div className="surface h-full rounded-2xl border-indigo-500/30 p-6">
+            <Badge tone="indigo" className="mb-3">Who Will Benefit?</Badge>
+            <div className="space-y-2.5 text-sm text-[var(--fg)]">
+              <p className="flex items-center gap-2"><GraduationCap className="h-4 w-4 text-teal-400" /> Final-year students</p>
+              <p className="flex items-center gap-2"><Briefcase className="h-4 w-4 text-indigo-400" /> Fresh graduates</p>
+              <p className="flex items-center gap-2"><Users className="h-4 w-4 text-amber-400" /> Campus placement aspirants</p>
             </div>
           </div>
-        </div>
+        </TiltCard3D>
       </section>
 
-      {/* Trust badges */}
-      <section aria-label="Trust and compliance highlights" className="border-y border-[var(--border)] bg-[var(--bg-subtle)]/50 py-5">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-3 px-4 sm:px-6">
-          {TRUST_BADGES.map((badge) => (
-            <span
-              key={badge}
-              className="surface inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--fg-muted)]"
-            >
-              <Sparkles className="h-3 w-3 text-[var(--accent)]" aria-hidden="true" />
-              {badge}
-            </span>
-          ))}
+      {/* 7 Key Features */}
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge tone="accent">Key Features</Badge>
+            <h2 className="mt-2 text-3xl font-bold text-[var(--fg)]">Complete AI-powered interview journey</h2>
+          </div>
+          <Link href="/portal" className="text-sm font-semibold text-[var(--accent)] hover:underline">
+            Try Resume Scanner &amp; JD Match →
+          </Link>
         </div>
-      </section>
-
-      {/* Scroll storytelling */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
-        <div className="mb-12 max-w-2xl">
-          <Badge tone="indigo">End-to-End Architecture</Badge>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-[var(--fg)] sm:text-4xl">
-            Every layer engineered for signal, privacy, and human trust
-          </h2>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {STORY_STEPS.map((step) => {
-            const Icon = step.icon;
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {KEY_FEATURES.map((f) => {
+            const Icon = f.icon;
             return (
-              <article key={step.phase} className="story-card surface flex flex-col rounded-2xl p-6">
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/12 text-[var(--accent)]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+              <TiltCard3D key={f.title} intensity={6} className="story-card rounded-2xl">
+                <div className="surface h-full rounded-2xl p-5">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/12 text-[var(--accent)]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-semibold text-[var(--fg)]">{f.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)]">{f.desc}</p>
                 </div>
-                <p className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-                  {step.phase}
-                </p>
-                <h3 className="mt-2 text-lg font-semibold text-[var(--fg)]">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">{step.body}</p>
-              </article>
+              </TiltCard3D>
             );
           })}
-
-          <article className="story-card surface flex flex-col justify-between rounded-2xl bg-gradient-to-br from-teal-500/10 via-transparent to-indigo-500/10 p-6">
-            <div>
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
-                <Scale className="h-5 w-5" aria-hidden="true" />
+          <TiltCard3D intensity={6} className="story-card rounded-2xl">
+            <div className="surface h-full rounded-2xl border-amber-500/40 bg-gradient-to-br from-amber-500/12 to-indigo-500/10 p-5">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
+                <Code2 className="h-5 w-5" />
               </div>
-              <p className="font-mono text-xs uppercase tracking-wider text-indigo-400">
-                Core Safeguard
-              </p>
-              <h3 className="mt-2 text-lg font-semibold text-[var(--fg)]">
-                We never claim cheating is impossible
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-                Instead, HireSense presents time-decayed probabilistic risk alongside exact
-                evidence quotes and snapshots — empowering recruiters to review fairly with
-                zero automated rejections.
-              </p>
+              <Badge tone="warn" className="mb-1">Stretch Feature</Badge>
+              <h3 className="text-base font-semibold text-[var(--fg)]">Live coding &amp; AI code review</h3>
+              <p className="mt-1 text-xs text-[var(--fg-muted)]">Built-in JS/TS/Python/Java/C++ editor with Gemini complexity &amp; bug review.</p>
             </div>
-            <Link
-              href="/privacy"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)] hover:underline"
-            >
-              Read privacy &amp; deletion policy
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </article>
+          </TiltCard3D>
         </div>
       </section>
 
-      <footer className="border-t border-[var(--border)] py-8">
+      {/* Modes, Rounds & 7 Evaluation Criteria */}
+      <section className="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:px-6 lg:grid-cols-3">
+        <div className="story-card surface space-y-3 rounded-2xl p-6">
+          <Badge tone="accent">Interview Modes</Badge>
+          {INTERVIEW_MODES.map((m) => {
+            const Icon = m.icon;
+            return (
+              <div key={m.title} className="surface-subtle flex items-start gap-3 rounded-xl p-3">
+                <Icon className="mt-0.5 h-4 w-4 text-[var(--accent)]" />
+                <div>
+                  <p className="text-sm font-semibold text-[var(--fg)]">{m.title}</p>
+                  <p className="text-xs text-[var(--fg-muted)]">{m.desc}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="story-card surface space-y-3 rounded-2xl p-6">
+          <div className="flex items-center justify-between">
+            <Badge tone="ok">5 Interview Rounds</Badge>
+            <Link href="/recruiter/questions" className="text-[11px] font-medium text-[var(--accent)] hover:underline">
+              Edit as Company →
+            </Link>
+          </div>
+          <ul className="space-y-2.5 text-sm text-[var(--fg)]">
+            {ROUNDS.map((r, i) => (
+              <li key={r} className="surface-subtle flex items-center gap-2.5 rounded-xl px-3.5 py-2.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <span>{i + 1}. {r}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="story-card surface space-y-3 rounded-2xl p-6">
+          <Badge tone="indigo">AI Evaluation (7 Criteria)</Badge>
+          <ul className="space-y-2 text-sm text-[var(--fg)]">
+            {EVALUATION_CRITERIA.map((c) => (
+              <li key={c} className="flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-indigo-400" />
+                <span>{c}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="pt-2 text-[11px] text-[var(--fg-muted)]">
+            Scored 0–10 blind (identity-masked) with exact evidence quotes &amp; human final authority.
+          </p>
+        </div>
+      </section>
+
+      {/* Tech Stack */}
+      <section className="border-y border-[var(--border)] bg-[var(--bg-subtle)]/50 py-8">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
+          <p className="mb-4 font-mono text-xs uppercase tracking-widest text-[var(--fg-muted)]">
+            Technology Stack
+          </p>
+          <div className="flex flex-wrap justify-center gap-2.5">
+            {TECH_STACK.map((t) => (
+              <span key={t} className="surface rounded-full px-3.5 py-1.5 text-xs font-medium text-[var(--fg)]">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer className="py-8">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--fg-muted)] sm:px-6">
-          <p>© {new Date().getFullYear()} HireSense AI · PrepSpeak Repository</p>
+          <p>© {new Date().getFullYear()} HireSense AI · Fireblaze Tech League AI Interview System</p>
           <div className="flex flex-wrap gap-4">
-            <Link href="/consent" className="hover:text-[var(--fg)]">Consent</Link>
-            <Link href="/privacy" className="hover:text-[var(--fg)]">Data Deletion</Link>
-            <Link href="/recruiter/roi" className="hover:text-[var(--fg)]">ROI Calculator</Link>
-            <Link href="/api/health" className="hover:text-[var(--fg)]">Health Check</Link>
+            <Link href="/login/interviewer" className="hover:text-[var(--fg)]">Interviewer Login</Link>
+            <Link href="/login/company" className="hover:text-[var(--fg)]">Company Login</Link>
+            <Link href="/portal" className="hover:text-[var(--fg)]">Practice Studio</Link>
+            <Link href="/privacy" className="hover:text-[var(--fg)]">Privacy &amp; Deletion</Link>
+            <Link href="/api/health" className="hover:text-[var(--fg)]">Health</Link>
           </div>
         </div>
       </footer>

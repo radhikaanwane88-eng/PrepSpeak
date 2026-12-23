@@ -5,6 +5,7 @@ import type {
   AuditEntry,
   CandidateProfile,
   ConsentRecord,
+  CustomQuestion,
   DeletionRequest,
   EncryptedBlob,
   InterviewSession,
@@ -205,5 +206,31 @@ export const db = {
       contentType: blob.contentType,
       data: decryptAtRest(blob),
     };
+  },
+
+  listQuestions(orgId: string): CustomQuestion[] {
+    return state().customQuestions.filter((q) => q.orgId === orgId);
+  },
+
+  addQuestion(question: CustomQuestion): CustomQuestion {
+    state().customQuestions.unshift(question);
+    return question;
+  },
+
+  updateQuestion(id: string, orgId: string, patch: Partial<CustomQuestion>): CustomQuestion | undefined {
+    const list = state().customQuestions;
+    const idx = list.findIndex((q) => q.id === id && q.orgId === orgId);
+    if (idx === -1) return undefined;
+    const updated = { ...list[idx], ...patch };
+    list[idx] = updated;
+    return updated;
+  },
+
+  deleteQuestion(id: string, orgId: string): boolean {
+    const list = state().customQuestions;
+    const idx = list.findIndex((q) => q.id === id && q.orgId === orgId);
+    if (idx === -1) return false;
+    list.splice(idx, 1);
+    return true;
   },
 };

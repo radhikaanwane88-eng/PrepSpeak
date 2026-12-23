@@ -43,6 +43,7 @@ export async function POST(req: Request) {
   const difficulty = (parsed.data.difficulty ?? interview.difficulty) as 1 | 2 | 3 | 4 | 5;
 
   // Blind rubric evaluation (NEVER receives candidate identity)
+  const overrideGeminiApiKey = req.headers.get("x-gemini-api-key") || undefined;
   const { evaluation, provider } = await evaluateWithLlmProvider({
     maskedLabel: candidate.maskedLabel,
     roleTitle: candidate.roleTitle,
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
     language,
     fullNameToStrip: candidate.fullName,
     emailToStrip: candidate.email,
+    overrideGeminiApiKey,
   });
 
   const timestampSec = interview.durationSec + 65;

@@ -1,132 +1,68 @@
-"use client";
-
-import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, GraduationCap } from "lucide-react";
 import { TopNav } from "@/components/layout/TopNav";
-import { Badge, Button, Card } from "@/components/ui";
-import { useToast } from "@/components/providers/ToastProvider";
-import { secureFetch } from "@/lib/utils";
+import { Badge, Card } from "@/components/ui";
+import { TiltCard3D } from "@/components/ui/TiltCard3D";
 
-const DEMO_ACCOUNTS = [
-  { email: "admin@hiresense.ai", role: "Admin", desc: "Retention settings, roles, full audit & overrides" },
-  { email: "recruiter@hiresense.ai", role: "Recruiter", desc: "Live observe, compare, override & Shortlist/Reject" },
-  { email: "viewer@hiresense.ai", role: "Viewer", desc: "Read-only dashboard & candidate review" },
-];
-
-export default function LoginPage() {
-  const router = useRouter();
-  const { toast } = useToast();
-  const [email, setEmail] = useState("admin@hiresense.ai");
-  const [password, setPassword] = useState("DemoPassword123!");
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await secureFetch("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        toast("Sign-in failed", data.error || "Check credentials", "error");
-        return;
-      }
-      toast("Signed in", `Welcome back, ${data.user.name}`, "success");
-      router.push("/recruiter");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+export default function DualLoginGatewayPage() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-        <div className="grid gap-6 md:grid-cols-12">
-          <Card className="md:col-span-7">
-            <div className="mb-5 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/15 text-[var(--accent)]">
-                <Lock className="h-4 w-4" />
-              </span>
-              <div>
-                <h1 className="text-xl font-bold text-[var(--fg)]">Recruiter Portal Sign-In</h1>
-                <p className="text-xs text-[var(--fg-muted)]">Org-scoped RBAC session with CSRF &amp; audit logging</p>
-              </div>
-            </div>
+      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
+        <div className="mb-10 text-center">
+          <Badge tone="accent" className="mb-3">Choose Your Portal</Badge>
+          <h1 className="text-3xl font-bold text-[var(--fg)] sm:text-4xl">
+            Two dedicated workspaces for complete hiring &amp; prep
+          </h1>
+          <p className="mt-2 text-sm text-[var(--fg-muted)]">
+            Separate secure sign-in flows for Companies and Interviewers / Candidates.
+          </p>
+        </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid gap-6 md:grid-cols-2">
+          <TiltCard3D intensity={7} className="rounded-2xl">
+            <Card className="flex h-full flex-col justify-between p-8">
               <div>
-                <label htmlFor="email" className="mb-1 block text-xs font-medium text-[var(--fg-muted)]">
-                  Work email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="surface-subtle w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--fg)]"
-                />
+                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-600 text-slate-950 shadow-lg">
+                  <GraduationCap className="h-6 w-6" />
+                </span>
+                <Badge tone="accent" className="mb-2">Students &amp; Interviewers</Badge>
+                <h2 className="text-2xl font-bold text-[var(--fg)]">Interviewer / Candidate Login</h2>
+                <p className="mt-2 text-sm text-[var(--fg-muted)]">
+                  Scan your resume &amp; JD, choose Voice-only, 3D Animated Avatar, or Virtual Human
+                  mode, practice live coding with AI review, and track session progress.
+                </p>
               </div>
-              <div>
-                <label htmlFor="password" className="mb-1 block text-xs font-medium text-[var(--fg-muted)]">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="surface-subtle w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--fg)]"
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="w-full" size="lg">
-                {loading ? "Signing in..." : "Sign in to Command Center"}
-              </Button>
-            </form>
-            <p className="mt-4 text-center text-xs text-[var(--fg-muted)]">
-              Are you a candidate? Open the single-use magic link sent to your email.{" "}
-              <Link href="/" className="text-[var(--accent)] hover:underline">Back home</Link>
-            </p>
-          </Card>
+              <Link
+                href="/login/interviewer"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-500"
+              >
+                Open Interviewer / Candidate Login <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Card>
+          </TiltCard3D>
 
-          <Card className="flex flex-col justify-between md:col-span-5">
-            <div>
-              <Badge tone="accent" className="mb-3">
-                <ShieldCheck className="h-3 w-3" /> Seeded Demo Accounts
-              </Badge>
-              <p className="mb-3 text-xs text-[var(--fg-muted)]">
-                Password for all demo accounts:{" "}
-                <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[var(--fg)]">
-                  DemoPassword123!
-                </code>
-              </p>
-              <div className="space-y-2.5">
-                {DEMO_ACCOUNTS.map((acc) => (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setPassword("DemoPassword123!");
-                    }}
-                    className="surface-subtle w-full rounded-xl p-3 text-left transition hover:border-teal-500/50"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[var(--fg)]">{acc.role}</span>
-                      <span className="font-mono text-[11px] text-[var(--accent)]">{acc.email}</span>
-                    </div>
-                    <p className="mt-1 text-[11px] text-[var(--fg-muted)]">{acc.desc}</p>
-                  </button>
-                ))}
+          <TiltCard3D intensity={7} className="rounded-2xl">
+            <Card className="flex h-full flex-col justify-between p-8">
+              <div>
+                <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-lg">
+                  <Building2 className="h-6 w-6" />
+                </span>
+                <Badge tone="indigo" className="mb-2">Companies &amp; Recruiters</Badge>
+                <h2 className="text-2xl font-bold text-[var(--fg)]">Company Login</h2>
+                <p className="mt-2 text-sm text-[var(--fg-muted)]">
+                  Update interview questions across all 5 rounds, issue signed single-use links,
+                  join/observe live WebRTC video calls, and review evidence-backed scorecards.
+                </p>
               </div>
-            </div>
-          </Card>
+              <Link
+                href="/login/company"
+                className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-500"
+              >
+                Open Company Login <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Card>
+          </TiltCard3D>
         </div>
       </main>
     </div>

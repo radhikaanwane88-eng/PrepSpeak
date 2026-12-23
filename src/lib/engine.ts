@@ -275,6 +275,14 @@ export function evaluateAnswerBlind(params: {
   const overallScore = clamp10(
     technicalDepth * 0.35 + clarity * 0.2 + problemSolving * 0.25 + skillAlignment * 0.2
   );
+  const communication = clamp10((clarity * 0.65 + skillAlignment * 0.35));
+  const confidenceDelivery = clamp10(
+    4.0 + Math.min(3.5, words.length / 20) + (structureSignals >= 2 ? 1.5 : 0.4)
+  );
+  const relevance = clamp10(skillAlignment * 0.7 + technicalDepth * 0.3);
+  const resumeKnowledge = clamp10(
+    3.5 + matchedConcepts.length * 1.1 + (quantitativeSignals > 0 ? 1.8 : 0.5)
+  );
   const vague = isVagueAnswer(masked.sanitizedAnswer);
   const evidenceQuote = extractEvidenceQuote(masked.sanitizedAnswer);
   const confidence = Number(
@@ -291,6 +299,10 @@ export function evaluateAnswerBlind(params: {
       clarity,
       problemSolving,
       skillAlignment,
+      communication,
+      confidenceDelivery,
+      relevance,
+      resumeKnowledge,
     },
     evidenceQuote,
     confidence,

@@ -7,6 +7,7 @@ import type {
   AuditEntry,
   CandidateProfile,
   ConsentRecord,
+  CustomQuestion,
   DeletionRequest,
   EncryptedBlob,
   HighlightTimestamp,
@@ -49,6 +50,7 @@ export interface SeededState {
   auditLog: AuditEntry[];
   deletionRequests: DeletionRequest[];
   encryptedBlobs: Map<string, EncryptedBlob>;
+  customQuestions: CustomQuestion[];
 }
 
 export function createSeededState(): SeededState {
@@ -633,6 +635,74 @@ export function createSeededState(): SeededState {
   pushAudit("system", "system@hiresense.ai", "system", "proctoring.high_risk_alert", "interview", "int_103", { riskLevel: "HIGH", score: int103.riskScore });
   pushAudit("usr_admin", "admin@hiresense.ai", "admin", "candidate.decision", "interview", "int_102", { decision: "shortlisted" });
 
+  const customQuestions: CustomQuestion[] = [
+    {
+      id: "cq_intro_1",
+      orgId,
+      round: "intro_hr",
+      skill: "Communication",
+      difficulty: 2,
+      language: "en",
+      prompt: "Tell me about yourself, your favorite project, and what excites you most about this role.",
+      expectedKeywords: ["project", "impact", "team", "role", "learn"],
+      active: true,
+      updatedBy: "Ananya Verma (Admin)",
+      updatedAt: iso(-86400 * 3),
+    },
+    {
+      id: "cq_resume_1",
+      orgId,
+      round: "resume_based",
+      skill: "Resume Knowledge",
+      difficulty: 3,
+      language: "en",
+      prompt: "Pick the hardest bug or bottleneck on your resume — how did you diagnose it and measure the improvement?",
+      expectedKeywords: ["metric", "profile", "latency", "root cause", "fix"],
+      active: true,
+      updatedBy: "Kabir Mehta (Recruiter)",
+      updatedAt: iso(-86400 * 2),
+    },
+    {
+      id: "cq_tech_1",
+      orgId,
+      round: "technical",
+      skill: "System Design",
+      difficulty: 4,
+      language: "en",
+      prompt: "How would you design a real-time AI voice interview room that scales to 5,000 concurrent calls with low latency?",
+      expectedKeywords: ["webrtc", "livekit", "redis", "queue", "failover", "latency"],
+      active: true,
+      updatedBy: "Ananya Verma (Admin)",
+      updatedAt: iso(-86400),
+    },
+    {
+      id: "cq_coding_1",
+      orgId,
+      round: "coding",
+      skill: "Problem Solving",
+      difficulty: 3,
+      language: "en",
+      prompt: "Given an array of integers and a target sum, return indices of two numbers that add up to the target in O(n) time.",
+      expectedKeywords: ["hashmap", "map", "complement", "O(n)", "return"],
+      active: true,
+      updatedBy: "Ananya Verma (Admin)",
+      updatedAt: iso(-3600 * 12),
+    },
+    {
+      id: "cq_final_1",
+      orgId,
+      round: "final_hr",
+      skill: "Behavioural",
+      difficulty: 2,
+      language: "hi",
+      prompt: "एक ऐसे समय के बारे में बताएं जब आपकी टीम में असहमति हुई हो — आपने उसे कैसे सुलझाया और क्या सीखा?",
+      expectedKeywords: ["team", "listen", "resolve", "learn"],
+      active: true,
+      updatedBy: "Ananya Verma (Admin)",
+      updatedAt: iso(-3600 * 6),
+    },
+  ];
+
   return {
     orgs: new Map([[org.id, org]]),
     users: new Map(users.map((u) => [u.id, u])),
@@ -673,5 +743,6 @@ export function createSeededState(): SeededState {
     auditLog,
     deletionRequests: [],
     encryptedBlobs,
+    customQuestions,
   };
 }

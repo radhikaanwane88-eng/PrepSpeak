@@ -21,12 +21,15 @@ import {
   Wifi,
 } from "lucide-react";
 import { AiOrb } from "@/components/ui/AiOrb";
+import { VirtualInterviewerAvatar } from "@/components/ui/VirtualInterviewerAvatar";
+import { LiveCodeEditor } from "@/components/interview/LiveCodeEditor";
+import { LocalVideoTile } from "@/components/interview/LocalVideoTile";
 import { Badge, Button, Card, RiskBadge } from "@/components/ui";
 import { RiskMeter } from "@/components/ui/RiskMeter";
 import { ConfettiOnMount } from "@/components/ui/ConfettiBurst";
 import { useToast } from "@/components/providers/ToastProvider";
 import { secureFetch } from "@/lib/utils";
-import type { LanguageCode, ProctoringEvent, RiskLevel } from "@/lib/store/types";
+import type { InterviewMode, InterviewRound, LanguageCode, ProctoringEvent, RiskLevel } from "@/lib/store/types";
 
 type Step = "verifying" | "blocked" | "consent" | "device_check" | "live" | "completed";
 
@@ -96,7 +99,10 @@ export function InterviewRoomClient({ token }: { token: string }) {
   const [liveCaption, setLiveCaption] = useState("");
   const [answerText, setAnswerText] = useState("");
   const [scratchpad, setScratchpad] = useState("");
-  const [activeTab, setActiveTab] = useState<"answer" | "scratchpad">("answer");
+  const [activeTab, setActiveTab] = useState<"answer" | "code" | "scratchpad">("answer");
+  const [interviewMode, setInterviewMode] = useState<InterviewMode>("animated_avatar");
+  const [interviewRound, setInterviewRound] = useState<InterviewRound>("technical");
+  const [geminiKey, setGeminiKey] = useState("");
   const [dictating, setDictating] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(false);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
@@ -114,6 +120,20 @@ export function InterviewRoomClient({ token }: { token: string }) {
   const [elapsedSec, setElapsedSec] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const workerRef = useRef<Worker | null>(null);
+
+  // Read optional mode/round/lang query params and session-only Gemini key
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const m = params.get("mode");
+    if (m === "voice_only" || m === "animated_avatar" || m === "virtual_human") setInterviewMode(m);
+    const r = params.get("round");
+    if (r === "intro_hr" || r === "resume_based" || r === "technical" || r === "coding" || r === "final_hr") {
+      setInterviewRound(r);
+      if (r === "coding") setActiveTab("code");
+    }
+    const storedKey = window.sessionStorage.getItem("hs_temp_gemini_key");
+    if (storedKey) setGeminiKey(storedKey);
+  }, []);
 
   // Verify signed single-use magic link on mount
   useEffect(() => {
@@ -423,8 +443,11 @@ export function InterviewRoomClient({ token }: { token: string }) {
     setOrbState("thinking");
     const responseLatencyMs = Math.max(300, Date.now() - questionShownAt);
     try {
+      const headers: HeadersInit = {};
+      if (geminiKey.trim()) headers["x-gemini-api-key"] = geminiKey.trim();
       const res = await secureFetch("/api/interview/turn", {
         method: "POST",
+        headers,
         body: JSON.stringify({
           interviewId,
           answerText,
@@ -879,8 +902,49 @@ export function InterviewRoomClient({ token }: { token: string }) {
         <div className="grid gap-4 lg:grid-cols-12">
           {/* AI Interviewer + Live Captions + Answer Box */}
           <Card className="space-y-4 lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(["voice_only", "animated_avatar", "virtual_human"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setInterviewMode(m)}
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                      interviewMode === m
+                        ? "border-teal-500 bg-teal-500/15 text-teal-600 dark:text-teal-300"
+                        : "border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--fg-muted)]"
+                    }`}
+                  >
+                    {m === "voice_only" ? "Voice-only" : m === "animated_avatar" ? "3D AI Orb" : "Virtual Host"}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1.5">
+                <select
+                  aria-label="Interview round"
+                  value={interviewRound}
+                  onChange={(e) => setInterviewRound(e.target.value as InterviewRound)}
+                  className="surface-subtle rounded-lg px-2 py-1 text-[11px] text-[var(--fg)]"
+                >
+                  <option value="intro_hr">Round: Intro &amp; HR</option>
+                  <option value="resume_based">Round: Resume-based</option>
+                  <option value="technical">Round: Technical</option>
+                  <option value="coding">Round: Coding</option>
+                  <option value="final_hr">Round: Final HR</option>
+                </select>
+                <input
+                  type="password"
+                  value={geminiKey}
+                  onChange={(e) => setGeminiKey(e.target.value)}
+                  placeholder="Gemini key (opt)"
+                  title="Optional live Gemini API key (memory-only, never stored)"
+                  className="surface-subtle w-32 rounded-lg px-2 py-1 text-[11px] text-[var(--fg)]"
+                />
+              </div>
+            </div>
+
             <div className="flex flex-col items-center rounded-2xl bg-[var(--bg-subtle)]/70 p-6 text-center">
-              <AiOrb audioLevel={audioLevel} state={orbState} size={136} />
+              <VirtualInterviewerAvatar mode={interviewMode} audioLevel={audioLevel} state={orbState} />
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <Badge tone="accent">{currentSkill}</Badge>
                 <Badge tone="indigo">{currentType.replaceAll("_", " ")}</Badge>
@@ -889,8 +953,42 @@ export function InterviewRoomClient({ token }: { token: string }) {
               <p className="mt-3 max-w-2xl text-base font-medium leading-relaxed text-[var(--fg)]">
                 {liveCaption || currentQuestion}
               </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setOrbState("thinking");
+                    const headers: HeadersInit = {};
+                    if (geminiKey.trim()) headers["x-gemini-api-key"] = geminiKey.trim();
+                    const res = await secureFetch("/api/gemini/interview", {
+                      method: "POST",
+                      headers,
+                      body: JSON.stringify({
+                        prompt: answerText || currentQuestion,
+                        round: interviewRound,
+                        language,
+                      }),
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.reply) {
+                      setCurrentQuestion(data.reply);
+                      setLiveCaption(data.reply);
+                      speakQuestion(data.reply, language);
+                      toast(
+                        data.live ? "Live Gemini Follow-up" : "Company Bank Follow-up",
+                        data.provider,
+                        "info"
+                      );
+                    }
+                    setOrbState("listening");
+                  }}
+                  className="surface rounded-full px-3 py-1 text-[11px] font-medium text-[var(--accent)] hover:border-teal-500/50"
+                >
+                  Ask Live Gemini Follow-up
+                </button>
+              </div>
               <p className="mt-2 text-[11px] text-[var(--fg-muted)]">
-                Live captions · Streaming STT → Adaptive Engine → Streaming TTS (barge-in enabled)
+                Live captions · Streaming STT → Gemini / Adaptive Engine → Streaming TTS (barge-in enabled)
               </p>
             </div>
 
@@ -907,6 +1005,17 @@ export function InterviewRoomClient({ token }: { token: string }) {
                     }`}
                   >
                     Spoken / Typed Answer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("code")}
+                    className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                      activeTab === "code"
+                        ? "bg-violet-500/15 text-violet-500 dark:text-violet-300"
+                        : "text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)]"
+                    }`}
+                  >
+                    Live Coding &amp; AI Review
                   </button>
                   <button
                     type="button"
@@ -935,6 +1044,14 @@ export function InterviewRoomClient({ token }: { token: string }) {
                       : "Explain your architecture, trade-offs, and metrics..."
                   }
                   className="surface-subtle w-full rounded-xl p-3 text-sm text-[var(--fg)]"
+                />
+              ) : activeTab === "code" ? (
+                <LiveCodeEditor
+                  problemPrompt={currentQuestion}
+                  geminiApiKey={geminiKey}
+                  onReviewed={(rev) =>
+                    toast("AI Code Review complete", `Score ${rev.score}/10 · ${rev.timeComplexity}`, "success")
+                  }
                 />
               ) : (
                 <textarea
@@ -992,9 +1109,10 @@ export function InterviewRoomClient({ token }: { token: string }) {
             )}
           </Card>
 
-          {/* On-device proctoring sidebar */}
+          {/* Video Call + On-device proctoring sidebar */}
           <Card className="space-y-4 lg:col-span-4">
-            <div className="flex items-center justify-between">
+            <LocalVideoTile label={candidate?.maskedLabel || "You (WebRTC)"} compact />
+            <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
               <h2 className="text-sm font-semibold text-[var(--fg)]">Integrity Signals</h2>
               <RiskBadge level={riskLevel} />
             </div>

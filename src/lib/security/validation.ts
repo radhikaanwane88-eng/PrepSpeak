@@ -143,3 +143,32 @@ export const createCandidateSchema = z.object({
   accommodationEnabled: z.boolean().default(false),
   expiresInMinutes: z.number().int().min(15).max(10080).default(1440),
 });
+
+export const customQuestionSchema = z.object({
+  round: z.enum(["intro_hr", "resume_based", "technical", "coding", "final_hr"]),
+  skill: z.string().min(2).max(80),
+  difficulty: z.number().int().min(1).max(5).default(3),
+  language: z.enum(["en", "hi"]).default("en"),
+  prompt: z.string().min(10).max(1200),
+  expectedKeywords: z.array(z.string().min(1).max(40)).max(12).default([]),
+  active: z.boolean().default(true),
+});
+
+export const resumeAnalyzeSchema = z.object({
+  resumeText: z.string().min(15).max(20000),
+  jdText: z.string().max(15000).default(""),
+  language: z.enum(["en", "hi"]).default("en"),
+});
+
+export const codeReviewSchema = z.object({
+  code: z.string().min(5).max(15000),
+  language: z.enum(["javascript", "typescript", "python", "java", "cpp"]).default("javascript"),
+  problemPrompt: z.string().max(1000).optional(),
+});
+
+export const geminiLiveSchema = z.object({
+  prompt: z.string().min(2).max(4000),
+  round: z.enum(["intro_hr", "resume_based", "technical", "coding", "final_hr"]).default("technical"),
+  language: z.enum(["en", "hi"]).default("en"),
+  resumeSummary: z.string().max(3000).optional(),
+});

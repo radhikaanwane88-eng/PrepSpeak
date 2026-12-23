@@ -17,12 +17,12 @@ export function TopNav() {
           <span className="text-base text-[var(--fg)]">HireSense AI</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-4">
-          <Link href="/recruiter" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] sm:inline">
-            Command Center
+        <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-3">
+          <Link href="/portal" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] md:inline">
+            Practice Studio
           </Link>
-          <Link href="/recruiter/roi" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] md:inline">
-            ROI
+          <Link href="/recruiter/questions" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] lg:inline">
+            Question Bank
           </Link>
           <Link href="/privacy" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] sm:inline">
             Privacy
@@ -36,10 +36,16 @@ export function TopNav() {
             {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           <Link
-            href="/auth/login"
-            className="rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-500 dark:bg-teal-500 dark:text-slate-950"
+            href="/login/interviewer"
+            className="surface rounded-xl px-3 py-2 text-xs font-semibold text-[var(--fg)] transition hover:bg-[var(--bg-subtle)]"
           >
-            Recruiter Portal
+            Interviewer Login
+          </Link>
+          <Link
+            href="/login/company"
+            className="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500"
+          >
+            Company Login
           </Link>
         </nav>
       </div>

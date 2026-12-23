@@ -28,11 +28,13 @@ const envSchema = z.object({
   LIVEKIT_EGRESS_S3_ACCESS_KEY: z.string().optional(),
   LIVEKIT_EGRESS_S3_SECRET_KEY: z.string().optional(),
 
-  LLM_PROVIDER: z.enum(["local", "openai", "anthropic"]).default("local"),
+  LLM_PROVIDER: z.enum(["local", "openai", "anthropic", "gemini"]).default("local"),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL: z.string().default("claude-3-5-sonnet-latest"),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default("gemini-2.0-flash"),
 
   VOICE_AGENT_WORKER_URL: z.string().optional(),
   STT_PROVIDER: z.enum(["mock", "deepgram"]).default("mock"),
@@ -123,6 +125,8 @@ export const env = {
     openaiModel: raw.OPENAI_MODEL,
     anthropicApiKey: raw.ANTHROPIC_API_KEY || "",
     anthropicModel: raw.ANTHROPIC_MODEL,
+    geminiApiKey: raw.GEMINI_API_KEY || "",
+    geminiModel: raw.GEMINI_MODEL,
   },
   voiceWorker: {
     url: raw.VOICE_AGENT_WORKER_URL || "",

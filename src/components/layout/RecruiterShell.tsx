@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   BarChart3,
+  BookOpen,
   Calculator,
   GitCompare,
   Lock,
@@ -23,6 +24,7 @@ import { CommandPalette } from "@/components/ui/CommandPalette";
 
 const NAV_ITEMS = [
   { href: "/recruiter", label: "Live Command Center", icon: Activity },
+  { href: "/recruiter/questions", label: "Question Bank (CRUD)", icon: BookOpen },
   { href: "/recruiter/compare", label: "Compare (2–3)", icon: GitCompare },
   { href: "/recruiter/analytics", label: "Analytics & Fairness", icon: BarChart3 },
   { href: "/recruiter/roi", label: "ROI Calculator", icon: Calculator },

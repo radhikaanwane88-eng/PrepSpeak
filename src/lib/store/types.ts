@@ -1,5 +1,49 @@
 export type UserRole = "admin" | "recruiter" | "viewer";
 
+export type InterviewMode = "voice_only" | "animated_avatar" | "virtual_human";
+
+export type InterviewRound =
+  | "intro_hr"
+  | "resume_based"
+  | "technical"
+  | "coding"
+  | "final_hr";
+
+export interface CustomQuestion {
+  id: string;
+  orgId: string;
+  round: InterviewRound;
+  skill: string;
+  difficulty: 1 | 2 | 3 | 4 | 5;
+  language: LanguageCode;
+  prompt: string;
+  expectedKeywords: string[];
+  active: boolean;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface ResumeJdAnalysis {
+  resumeSkills: string[];
+  resumeClaims: string[];
+  jdSkills: string[];
+  matchedSkills: string[];
+  missingSkills: string[];
+  matchPercent: number;
+  personalizedQuestions: string[];
+}
+
+export interface CodeReviewResult {
+  language: string;
+  score: number;
+  timeComplexity: string;
+  spaceComplexity: string;
+  strengths: string[];
+  issues: string[];
+  suggestions: string[];
+  provider: string;
+}
+
 export type LanguageCode = "en" | "hi";
 
 export type RiskLevel = "LOW" | "MEDIUM" | "HIGH";
@@ -94,6 +138,11 @@ export interface AnswerEvaluation {
     clarity: number;
     problemSolving: number;
     skillAlignment: number;
+    // Extended 7-criteria evaluation from Fireblaze AI Interview System rubric
+    communication?: number;
+    confidenceDelivery?: number;
+    relevance?: number;
+    resumeKnowledge?: number;
   };
   evidenceQuote: string;
   confidence: number; // 0-1
@@ -247,6 +296,11 @@ export interface AuditEntry {
     | "candidate.compared"
     | "candidate.decision"
     | "candidate.exported"
+    | "question.created"
+    | "question.updated"
+    | "question.deleted"
+    | "gemini.live_called"
+    | "code.reviewed"
     | "score.override"
     | "recording.signed_url"
     | "audit.exported"
