@@ -61,6 +61,7 @@ export function FiveStepPipeline() {
   const [camReady, setCamReady] = useState(false);
   const [micLevel, setMicLevel] = useState(0);
   const [consentOk, setConsentOk] = useState(false);
+  const [shieldLocked, setShieldLocked] = useState(false);
 
   // Step 2: Reasoning & Aptitude
   const [aptQuestions, setAptQuestions] = useState<AptitudeQ[]>([]);
@@ -366,10 +367,15 @@ export function FiveStepPipeline() {
         </nav>
       </div>
 
-      {/* Active Anti-Cheat & Security Policy Shield during Steps 2-4 */}
-      <SecurityShieldBar active={step >= 2 && step <= 4} />
+      {/* Active 6-Sensor Anti-Cheat & Security Policy Shield during Steps 2-4 */}
+      <SecurityShieldBar
+        active={step >= 2 && step <= 4}
+        mediaStream={camStream}
+        onLockChange={(isLocked) => setShieldLocked(isLocked)}
+      />
 
       {/* Step Content */}
+      <div className={shieldLocked ? "pointer-events-none opacity-45 select-none transition-opacity" : "transition-opacity"}>
       <AnimatePresence mode="wait">
         {step === 1 && (
           <motion.div
@@ -760,6 +766,7 @@ export function FiveStepPipeline() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }
