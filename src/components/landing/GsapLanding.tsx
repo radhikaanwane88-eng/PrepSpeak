@@ -25,6 +25,9 @@ import {
 } from "lucide-react";
 import { Avatar3D } from "@/components/ui/Avatar3D";
 import { TiltCard3D } from "@/components/ui/TiltCard3D";
+import { ParticleField3D } from "@/components/ui/ParticleField3D";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
+import { LivePulseWidget } from "@/components/ui/LivePulseWidget";
 import { Badge } from "@/components/ui";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -119,10 +122,13 @@ export function GsapLanding({ demoMagicToken }: { demoMagicToken: string }) {
 
   return (
     <div ref={rootRef} className="relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-44 left-1/2 h-[560px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-teal-500/20 via-indigo-500/15 to-amber-500/15 blur-3xl" />
+      <ScrollProgressBar />
+      <div className="relative overflow-hidden">
+        <ParticleField3D />
+        <div className="pointer-events-none absolute -top-44 left-1/2 h-[560px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-teal-500/20 via-indigo-500/15 to-amber-500/15 blur-3xl" />
 
-      {/* 3D Hero */}
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:pt-16">
+        {/* 3D Hero */}
+        <section className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:pt-16">
         <div className="lg:col-span-7">
           <div className="hero-reveal mb-4 flex flex-wrap items-center gap-2">
             <Badge tone="warn">Fireblaze Tech League · AI Interview System</Badge>
@@ -142,25 +148,25 @@ export function GsapLanding({ demoMagicToken }: { demoMagicToken: string }) {
 
           <div className="hero-reveal mt-7 flex flex-wrap items-center gap-3">
             <Link
-              href="/login/interviewer"
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-600/20 transition hover:bg-teal-500"
+              href="/interview/pipeline"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-teal-500/25 transition hover:opacity-95"
             >
-              <GraduationCap className="h-4 w-4" />
-              Interviewer / Candidate Login
+              Start 5-Step Live Interview
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
+              href="/login/interviewer"
+              className="surface inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[var(--fg)] transition hover:bg-[var(--bg-subtle)]"
+            >
+              <GraduationCap className="h-4 w-4" />
+              Interviewer Login
+            </Link>
+            <Link
               href="/login/company"
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
             >
               <Building2 className="h-4 w-4" />
               Company Login
-            </Link>
-            <Link
-              href={`/interview/${encodeURIComponent(demoMagicToken)}?mode=virtual_human`}
-              className="surface inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-[var(--fg)] hover:bg-[var(--bg-subtle)]"
-            >
-              Live Demo Room
             </Link>
           </div>
 
@@ -205,6 +211,10 @@ export function GsapLanding({ demoMagicToken }: { demoMagicToken: string }) {
           </TiltCard3D>
         </div>
       </section>
+      </div>
+
+      {/* Real-Time Live Data & Telemetry Pulse */}
+      <LivePulseWidget />
 
       {/* Problem / Solution / Who Will Benefit */}
       <section className="mx-auto grid max-w-7xl gap-5 px-4 py-10 sm:px-6 lg:grid-cols-3">

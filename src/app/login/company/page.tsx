@@ -22,22 +22,31 @@ export default function CompanyLoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = useState("admin@hiresense.ai");
   const [password, setPassword] = useState("DemoPassword123!");
+  const [name, setName] = useState("");
+  const [role, setRole] = useState<"admin" | "recruiter" | "viewer">("recruiter");
+  const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await secureFetch("/api/auth/login", {
+      const endpoint = isRegister ? "/api/auth/register" : "/api/auth/login";
+      const payload = isRegister ? { name, email, password, role } : { email, password };
+      const res = await secureFetch(endpoint, {
         method: "POST",
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
-        toast("Company sign-in failed", data.error || "Check credentials", "error");
+        toast(isRegister ? "Registration failed" : "Company sign-in failed", data.error || "Check details", "error");
         return;
       }
-      toast("Company workspace ready", `Welcome, ${data.user.name}`, "success");
+      toast(
+        isRegister ? "Real account created & persisted" : "Company workspace ready",
+        `Welcome, ${data.user.name}`,
+        "success"
+      );
       router.push("/recruiter");
     } finally {
       setLoading(false);
@@ -66,7 +75,60 @@ export default function CompanyLoginPage() {
                   observe live WebRTC video calls, and review evidence-backed scorecards.
                 </p>
 
+                <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl bg-[var(--bg-subtle)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setIsRegister(false)}
+                    className={`rounded-lg py-1.5 text-xs font-semibold transition ${!isRegister ? "bg-indigo-600 text-white shadow" : "text-[var(--fg-muted)]"}`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsRegister(true);
+                      setEmail("");
+                      setPassword("");
+                    }}
+                    className={`rounded-lg py-1.5 text-xs font-semibold transition ${isRegister ? "bg-teal-600 text-white shadow" : "text-[var(--fg-muted)]"}`}
+                  >
+                    Create Real Account
+                  </button>
+                </div>
+
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {isRegister && (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="c-name" className="mb-1 block text-xs font-medium text-[var(--fg-muted)]">
+                          Full name
+                        </label>
+                        <input
+                          id="c-name"
+                          required
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Your name"
+                          className="surface-subtle w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--fg)]"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="c-role" className="mb-1 block text-xs font-medium text-[var(--fg-muted)]">
+                          Role
+                        </label>
+                        <select
+                          id="c-role"
+                          value={role}
+                          onChange={(e) => setRole(e.target.value as "admin" | "recruiter" | "viewer")}
+                          className="surface-subtle w-full rounded-xl px-3.5 py-2.5 text-sm text-[var(--fg)]"
+                        >
+                          <option value="admin">Admin</option>
+                          <option value="recruiter">Recruiter</option>
+                          <option value="viewer">Viewer</option>
+                        </select>
+                      </div>
+                    </div>
+                  )}
                   <div>
                     <label htmlFor="c-email" className="mb-1 block text-xs font-medium text-[var(--fg-muted)]">
                       Company email
@@ -95,7 +157,13 @@ export default function CompanyLoginPage() {
                   </div>
                   <Button type="submit" disabled={loading} size="lg" className="w-full">
                     <Lock className="h-4 w-4" />
-                    {loading ? "Signing in..." : "Sign in to Company Workspace"}
+                    {loading
+                      ? isRegister
+                        ? "Creating persisted account..."
+                        : "Signing in..."
+                      : isRegister
+                        ? "Create Company Account (Saved to DB)"
+                        : "Sign in to Company Workspace"}
                   </Button>
                 </form>
 

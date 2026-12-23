@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 const COMMANDS = [
+  { href: "/interview/pipeline", label: "5-Step Live Interview Arena", hint: "Cam → Aptitude → Tech → HR → Gmail", icon: Activity },
   { href: "/recruiter", label: "Live Command Center", hint: "Real-time SSE dashboard", icon: Activity },
   { href: "/recruiter/questions", label: "Company Question Bank", hint: "Add, edit & delete round questions", icon: BookOpen },
   { href: "/portal", label: "Candidate Practice Studio", hint: "Resume scan, JD match & 3D modes", icon: Activity },

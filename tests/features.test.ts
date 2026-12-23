@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analyzeResumeAndJd } from "@/lib/resume";
 import { reviewCodeStatic } from "@/lib/code-review";
 import { evaluateAnswerBlind } from "@/lib/engine";
+import { getPublicAptitudeSet, gradeAptitudeAnswers } from "@/lib/aptitude";
 
 describe("Banner Features (Resume/JD, Code Review, 7-Criteria Rubric)", () => {
   it("scans resume, matches JD skills, identifies gaps, and generates personalized questions", () => {
@@ -53,5 +54,16 @@ describe("Banner Features (Resume/JD, Code Review, 7-Criteria Rubric)", () => {
     expect(ev.rubricBreakdown.relevance).toBeGreaterThan(0);
     expect(ev.rubricBreakdown.problemSolving).toBeGreaterThan(0);
     expect(ev.rubricBreakdown.resumeKnowledge).toBeGreaterThan(0);
+  });
+
+  it("serves aptitude questions without leaking answers and grades accurately", () => {
+    const publicSet = getPublicAptitudeSet(6);
+    expect(publicSet).toHaveLength(6);
+    expect((publicSet[0] as Record<string, unknown>).correctIndex).toBeUndefined();
+
+    const graded = gradeAptitudeAnswers({ apt_1: 1, apt_2: 2, apt_3: 0 });
+    expect(graded.total).toBe(3);
+    expect(graded.correct).toBe(2);
+    expect(graded.scoreOutOf10).toBeCloseTo(6.7, 1);
   });
 });

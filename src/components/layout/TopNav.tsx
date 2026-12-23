@@ -18,7 +18,10 @@ export function TopNav() {
         </Link>
 
         <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-3">
-          <Link href="/portal" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] md:inline">
+          <Link href="/interview/pipeline" className="hidden rounded-lg bg-teal-500/12 px-2.5 py-1.5 text-xs font-semibold text-teal-600 dark:text-teal-300 md:inline">
+            5-Step Interview
+          </Link>
+          <Link href="/portal" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] lg:inline">
             Practice Studio
           </Link>
           <Link href="/recruiter/questions" className="hidden text-sm text-[var(--fg-muted)] hover:text-[var(--fg)] lg:inline">

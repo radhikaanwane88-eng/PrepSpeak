@@ -35,13 +35,16 @@ const ROUNDS: Array<{ id: InterviewRound; label: string }> = [
   { id: "final_hr", label: "5. Final HR / Behavioural" },
 ];
 
-const HISTORY = [
-  { date: "Session 1", round: "Intro & HR", score: 6.4 },
-  { date: "Session 2", round: "Resume-based", score: 6.9 },
-  { date: "Session 3", round: "Technical", score: 7.2 },
-  { date: "Session 4", round: "Coding", score: 7.4 },
-  { date: "Session 5", round: "Full Mock", score: 7.7 },
-];
+interface LiveSessionRow {
+  interviewId: string;
+  candidateId: string;
+  maskedLabel: string;
+  roleTitle: string;
+  overallScore: number;
+  status: string;
+  language: string;
+  turnsCount: number;
+}
 
 export default function CandidatePortalPage() {
   const { toast } = useToast();
@@ -59,12 +62,45 @@ export default function CandidatePortalPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<ResumeJdAnalysis | null>(null);
   const [provider, setProvider] = useState("");
+  const [liveHistory, setLiveHistory] = useState<LiveSessionRow[]>([]);
+  const [latestScore, setLatestScore] = useState(0);
+  const [improvement, setImprovement] = useState(0);
+  const [verifyingKey, setVerifyingKey] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/session")
       .then((r) => r.json())
       .then((d) => d.demoMagicToken && setDemoToken(d.demoMagicToken));
+    fetch("/api/portal/history", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d) => {
+        setLiveHistory((d.sessions || []).slice(0, 5));
+        setLatestScore(d.latestScore || 0);
+        setImprovement(d.improvement || 0);
+      });
   }, []);
+
+  const verifyGeminiKey = async () => {
+    if (!geminiKey.trim()) {
+      toast("Enter a key first", "Paste your GEMINI_API_KEY from Google AI Studio.", "info");
+      return;
+    }
+    setVerifyingKey(true);
+    try {
+      const res = await secureFetch("/api/gemini/verify", {
+        method: "POST",
+        body: JSON.stringify({ apiKey: geminiKey.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.valid) {
+        toast("Gemini Live Connected!", data.message, "success");
+      } else {
+        toast("Gemini verification failed", data.message || "Check key.", "error");
+      }
+    } finally {
+      setVerifyingKey(false);
+    }
+  };
 
   const analyze = async () => {
     setAnalyzing(true);
@@ -141,33 +177,35 @@ export default function CandidatePortalPage() {
               <Badge tone="ok">Placement Ready</Badge>
             </div>
             <div className="my-4 flex items-end gap-2">
-              <span className="font-mono text-5xl font-bold text-[var(--accent)]">7.7</span>
+              <span className="font-mono text-5xl font-bold text-[var(--accent)]">
+                {latestScore ? latestScore.toFixed(1) : "—"}
+              </span>
               <span className="pb-1 text-lg text-[var(--fg-muted)]">/ 10</span>
             </div>
             <p className="flex items-center gap-1.5 text-xs text-emerald-500">
-              <TrendingUp className="h-3.5 w-3.5" /> +1.3 improvement across last 5 sessions
+              <TrendingUp className="h-3.5 w-3.5" /> Live DB delta: {improvement >= 0 ? `+${improvement}` : improvement} across {liveHistory.length} real session(s)
             </p>
           </Card>
 
           <Card className="md:col-span-8">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-[var(--fg)]">
-                <Calendar className="h-4 w-4 text-[var(--accent)]" /> Session History &amp; Performance Progress
+                <Calendar className="h-4 w-4 text-[var(--accent)]" /> Live Session History (Persistent DB)
               </h2>
-              <Badge tone="indigo">5 Sessions</Badge>
+              <Badge tone="ok">{liveHistory.length} Live Records</Badge>
             </div>
-            <div className="grid grid-cols-5 gap-3">
-              {HISTORY.map((h) => (
-                <div key={h.date} className="flex flex-col items-center gap-2">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {liveHistory.map((h) => (
+                <div key={h.interviewId} className="flex flex-col items-center gap-2">
                   <div className="flex h-24 w-full items-end rounded-lg bg-[var(--bg-subtle)] p-1.5">
                     <div
                       className="w-full rounded-md bg-gradient-to-t from-indigo-600 to-teal-400 transition-all"
-                      style={{ height: `${h.score * 10}%` }}
+                      style={{ height: `${Math.max(8, h.overallScore * 10)}%` }}
                     />
                   </div>
                   <div className="text-center">
-                    <p className="font-mono text-xs font-bold text-[var(--fg)]">{h.score}</p>
-                    <p className="text-[10px] text-[var(--fg-muted)]">{h.round}</p>
+                    <p className="font-mono text-xs font-bold text-[var(--fg)]">{h.overallScore || "—"}</p>
+                    <p className="line-clamp-1 text-[10px] text-[var(--fg-muted)]">{h.maskedLabel}</p>
                   </div>
                 </div>
               ))}
@@ -245,6 +283,9 @@ export default function CandidatePortalPage() {
                         className="surface-subtle w-full rounded-xl py-2 pl-8 pr-3 text-xs text-[var(--fg)]"
                       />
                     </div>
+                    <Button size="sm" variant="secondary" onClick={verifyGeminiKey} disabled={verifyingKey}>
+                      {verifyingKey ? "Testing…" : "Test Key"}
+                    </Button>
                   </div>
                   <p className="mt-1 text-[10px] text-[var(--fg-muted)]">
                     Never saved to disk or server logs. Leave blank to use built-in adaptive engine.

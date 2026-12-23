@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { createSeededState, type SeededState } from "./seed";
 import { buildAuditEntry, GENESIS_AUDIT_HASH } from "@/lib/security/audit";
 import { decryptAtRest, encryptAtRest } from "@/lib/security/crypto";
@@ -16,18 +18,126 @@ import type {
   UserRole,
 } from "./types";
 
+const DATA_DIR = path.join(process.cwd(), ".data");
+const DB_FILE = path.join(DATA_DIR, "hiresense-db.json");
+
+interface SerializedState {
+  version: number;
+  updatedAt: string;
+  orgs: Array<[string, Organization]>;
+  users: Array<[string, RecruiterUser]>;
+  candidates: Array<[string, CandidateProfile]>;
+  interviews: Array<[string, InterviewSession]>;
+  proctoringEvents: Array<[string, ProctoringEvent[]]>;
+  consents: Array<[string, ConsentRecord]>;
+  magicLinks: Array<[string, MagicLinkRecord]>;
+  demoMagicToken: string;
+  auditLog: AuditEntry[];
+  deletionRequests: DeletionRequest[];
+  encryptedBlobs: Array<[string, EncryptedBlob]>;
+  customQuestions: CustomQuestion[];
+}
+
+function serialize(s: SeededState): SerializedState {
+  return {
+    version: 1,
+    updatedAt: new Date().toISOString(),
+    orgs: Array.from(s.orgs.entries()),
+    users: Array.from(s.users.entries()),
+    candidates: Array.from(s.candidates.entries()),
+    interviews: Array.from(s.interviews.entries()),
+    proctoringEvents: Array.from(s.proctoringEvents.entries()),
+    consents: Array.from(s.consents.entries()),
+    magicLinks: Array.from(s.magicLinks.entries()),
+    demoMagicToken: s.demoMagicToken,
+    auditLog: s.auditLog,
+    deletionRequests: s.deletionRequests,
+    encryptedBlobs: Array.from(s.encryptedBlobs.entries()),
+    customQuestions: s.customQuestions,
+  };
+}
+
+function deserialize(raw: SerializedState): SeededState {
+  return {
+    orgs: new Map(raw.orgs),
+    users: new Map(raw.users),
+    candidates: new Map(raw.candidates),
+    interviews: new Map(raw.interviews),
+    proctoringEvents: new Map(raw.proctoringEvents),
+    consents: new Map(raw.consents),
+    magicLinks: new Map(raw.magicLinks),
+    demoMagicToken: raw.demoMagicToken,
+    auditLog: raw.auditLog,
+    deletionRequests: raw.deletionRequests,
+    encryptedBlobs: new Map(raw.encryptedBlobs),
+    customQuestions: raw.customQuestions,
+  };
+}
+
+function loadFromDisk(): SeededState | null {
+  try {
+    if (process.env.NODE_ENV === "test") return null;
+    if (!fs.existsSync(DB_FILE)) return null;
+    const content = fs.readFileSync(DB_FILE, "utf8");
+    const parsed = JSON.parse(content) as SerializedState;
+    if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.customQuestions)) {
+      return null;
+    }
+    return deserialize(parsed);
+  } catch {
+    return null;
+  }
+}
+
+let writeQueued = false;
+function persistToDisk(s: SeededState): void {
+  if (process.env.NODE_ENV === "test") return;
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmpFile = `${DB_FILE}.${process.pid}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(serialize(s)), "utf8");
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch {
+    if (!writeQueued) {
+      writeQueued = true;
+      setTimeout(() => {
+        writeQueued = false;
+      }, 100);
+    }
+  }
+}
+
 const g = globalThis as typeof globalThis & { __hsState?: SeededState };
 
 function state(): SeededState {
   if (!g.__hsState) {
-    g.__hsState = createSeededState();
+    g.__hsState = loadFromDisk() ?? createSeededState();
+    persistToDisk(g.__hsState);
   }
   return g.__hsState;
 }
 
+function save(): void {
+  if (g.__hsState) persistToDisk(g.__hsState);
+}
+
 export const db = {
+  getStorageInfo(): { engine: "persistent_file" | "memory_test"; path: string; sizeBytes: number } {
+    try {
+      const exists = fs.existsSync(DB_FILE);
+      return {
+        engine: process.env.NODE_ENV === "test" ? "memory_test" : "persistent_file",
+        path: DB_FILE,
+        sizeBytes: exists ? fs.statSync(DB_FILE).size : 0,
+      };
+    } catch {
+      return { engine: "persistent_file", path: DB_FILE, sizeBytes: 0 };
+    }
+  },
+
   resetDemoState(): { demoMagicToken: string; candidateCount: number } {
     g.__hsState = createSeededState();
+    save();
     return {
       demoMagicToken: g.__hsState.demoMagicToken,
       candidateCount: g.__hsState.candidates.size,
@@ -47,6 +157,7 @@ export const db = {
     if (!existing) return undefined;
     const updated = { ...existing, ...patch };
     state().orgs.set(orgId, updated);
+    save();
     return updated;
   },
 
@@ -56,6 +167,16 @@ export const db = {
       if (u.email.toLowerCase() === target) return u;
     }
     return undefined;
+  },
+
+  addUser(user: RecruiterUser): RecruiterUser {
+    state().users.set(user.id, user);
+    save();
+    return user;
+  },
+
+  listUsers(orgId: string): RecruiterUser[] {
+    return Array.from(state().users.values()).filter((u) => u.orgId === orgId);
   },
 
   listCandidates(orgId: string): CandidateProfile[] {
@@ -68,6 +189,7 @@ export const db = {
 
   addCandidate(candidate: CandidateProfile): CandidateProfile {
     state().candidates.set(candidate.id, candidate);
+    save();
     return candidate;
   },
 
@@ -76,6 +198,7 @@ export const db = {
     if (!existing) return undefined;
     const updated = { ...existing, ...patch };
     state().candidates.set(id, updated);
+    save();
     return updated;
   },
 
@@ -96,6 +219,7 @@ export const db = {
 
   saveInterview(session: InterviewSession): InterviewSession {
     state().interviews.set(session.id, session);
+    save();
     return session;
   },
 
@@ -106,6 +230,7 @@ export const db = {
   addProctoringEvent(event: ProctoringEvent): ProctoringEvent[] {
     const list = [...(state().proctoringEvents.get(event.interviewId) ?? []), event];
     state().proctoringEvents.set(event.interviewId, list);
+    save();
     return list;
   },
 
@@ -120,11 +245,13 @@ export const db = {
     const updated = { ...list[idx], ...patch };
     list[idx] = updated;
     state().proctoringEvents.set(interviewId, list);
+    save();
     return updated;
   },
 
   saveConsent(record: ConsentRecord): ConsentRecord {
     state().consents.set(record.interviewId, record);
+    save();
     return record;
   },
 
@@ -134,6 +261,7 @@ export const db = {
 
   saveMagicLink(record: MagicLinkRecord): MagicLinkRecord {
     state().magicLinks.set(record.jti, record);
+    save();
     return record;
   },
 
@@ -150,6 +278,7 @@ export const db = {
         count++;
       }
     }
+    if (count > 0) save();
     return count;
   },
 
@@ -168,6 +297,7 @@ export const db = {
     const prevHash = log.length ? log[log.length - 1].entryHash : GENESIS_AUDIT_HASH;
     const entry = buildAuditEntry({ ...params, prevHash });
     log.push(entry);
+    save();
     return entry;
   },
 
@@ -177,6 +307,7 @@ export const db = {
 
   addDeletionRequest(req: DeletionRequest): DeletionRequest {
     state().deletionRequests.unshift(req);
+    save();
     return req;
   },
 
@@ -184,7 +315,12 @@ export const db = {
     return state().deletionRequests.filter((d) => d.orgId === orgId);
   },
 
-  putEncryptedBlob(key: string, plaintext: string | Buffer, contentType: string, retentionDays: number): EncryptedBlob {
+  putEncryptedBlob(
+    key: string,
+    plaintext: string | Buffer,
+    contentType: string,
+    retentionDays: number
+  ): EncryptedBlob {
     const enc = encryptAtRest(plaintext);
     const now = Date.now();
     const blob: EncryptedBlob = {
@@ -195,6 +331,7 @@ export const db = {
       expiresAt: new Date(now + retentionDays * 86400 * 1000).toISOString(),
     };
     state().encryptedBlobs.set(key, blob);
+    save();
     return blob;
   },
 
@@ -214,15 +351,21 @@ export const db = {
 
   addQuestion(question: CustomQuestion): CustomQuestion {
     state().customQuestions.unshift(question);
+    save();
     return question;
   },
 
-  updateQuestion(id: string, orgId: string, patch: Partial<CustomQuestion>): CustomQuestion | undefined {
+  updateQuestion(
+    id: string,
+    orgId: string,
+    patch: Partial<CustomQuestion>
+  ): CustomQuestion | undefined {
     const list = state().customQuestions;
     const idx = list.findIndex((q) => q.id === id && q.orgId === orgId);
     if (idx === -1) return undefined;
     const updated = { ...list[idx], ...patch };
     list[idx] = updated;
+    save();
     return updated;
   },
 
@@ -231,6 +374,7 @@ export const db = {
     const idx = list.findIndex((q) => q.id === id && q.orgId === orgId);
     if (idx === -1) return false;
     list.splice(idx, 1);
+    save();
     return true;
   },
 };

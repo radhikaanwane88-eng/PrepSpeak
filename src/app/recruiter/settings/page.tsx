@@ -14,8 +14,21 @@ export default function SettingsPage() {
   const [allowAccommodation, setAllowAccommodation] = useState(true);
   const [deletions, setDeletions] = useState<DeletionRequest[]>([]);
   const [saving, setSaving] = useState(false);
+  const [liveStatus, setLiveStatus] = useState<{
+    storageEngine: string;
+    dbSizeBytes: number;
+    uptimeSec: number;
+    geminiConfigured: boolean;
+    livekitConfigured: boolean;
+    redisConfigured: boolean;
+    totalUsers: number;
+    activeQuestions: number;
+  } | null>(null);
 
   useEffect(() => {
+    fetch("/api/live/pulse", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d?.livePlatform && setLiveStatus(d.livePlatform));
     fetch("/api/settings/retention")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
@@ -61,6 +74,32 @@ export default function SettingsPage() {
             Org admin controls for recording/snapshot expiry, accommodation policy, and candidate deletion queue.
           </p>
         </div>
+
+        {liveStatus && (
+          <Card className="space-y-3">
+            <h2 className="text-sm font-semibold text-[var(--fg)]">Live Connection &amp; Persistent Storage Status</h2>
+            <div className="grid gap-2 text-xs sm:grid-cols-3">
+              <div className="surface-subtle rounded-xl p-3">
+                <p className="text-[var(--fg-muted)]">Database Engine</p>
+                <p className="font-mono font-semibold text-emerald-500">{liveStatus.storageEngine}</p>
+                <p className="text-[10px] text-[var(--fg-muted)]">{Math.max(1, Math.round(liveStatus.dbSizeBytes / 1024))} KB on disk · {liveStatus.totalUsers} users</p>
+              </div>
+              <div className="surface-subtle rounded-xl p-3">
+                <p className="text-[var(--fg-muted)]">Gemini / LiveKit / Redis</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  <Badge tone={liveStatus.geminiConfigured ? "ok" : "warn"}>Gemini {liveStatus.geminiConfigured ? "LIVE" : "KEY"}</Badge>
+                  <Badge tone={liveStatus.livekitConfigured ? "ok" : "warn"}>LiveKit {liveStatus.livekitConfigured ? "LIVE" : "LOCAL"}</Badge>
+                  <Badge tone={liveStatus.redisConfigured ? "ok" : "warn"}>Redis {liveStatus.redisConfigured ? "LIVE" : "MEM"}</Badge>
+                </div>
+              </div>
+              <div className="surface-subtle rounded-xl p-3">
+                <p className="text-[var(--fg-muted)]">Live Question Bank</p>
+                <p className="font-mono font-semibold text-teal-400">{liveStatus.activeQuestions} active questions</p>
+                <p className="text-[10px] text-[var(--fg-muted)]">Server uptime: {liveStatus.uptimeSec}s</p>
+              </div>
+            </div>
+          </Card>
+        )}
 
         <Card className="space-y-4">
           <div>
